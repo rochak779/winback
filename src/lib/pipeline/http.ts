@@ -42,13 +42,20 @@ export function apiSuccess<T>(data: T, meta: ApiMeta, status = 200): NextRespons
   return NextResponse.json({ ok: true, data, meta }, { status });
 }
 
+/** About ten times the largest genuine request, a memo at roughly 26 KB. */
+export const MAX_BODY_CHARS = 256 * 1024;
+
 export type ParsedBody<T> = { ok: true; data: T } | { ok: false; response: NextResponse };
 
 /** Parses and validates a request body against the route's zod schema. */
 export async function parseBody<T>(req: Request, schema: ZodType<T>): Promise<ParsedBody<T>> {
+  const body = await req.text();
+  if (body.length > MAX_BODY_CHARS) {
+    return { ok: false, response: apiError('BAD_REQUEST', 'Request body is too large') };
+  }
   let json: unknown;
   try {
-    json = await req.json();
+    json = JSON.parse(body);
   } catch {
     return { ok: false, response: apiError('BAD_REQUEST', 'Request body must be valid JSON') };
   }

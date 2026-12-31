@@ -469,7 +469,10 @@ export const RunSchema = z.object({
 
 // --- Request bodies ---------------------------------------------------------
 
-export const ExtractRequestSchema = z.object({ runId: z.string(), docIds: z.array(SourceDocIdSchema) });
+// At most one entry per document.
+const DocIdsSchema = z.array(SourceDocIdSchema).max(SourceDocIdSchema.options.length);
+
+export const ExtractRequestSchema = z.object({ runId: z.string(), docIds: DocIdsSchema });
 export const BenchmarkRequestSchema = z.object({ runId: z.string(), profile: CompanyProfileSchema });
 export const PortfolioRequestSchema = z.object({
   runId: z.string(),
@@ -478,7 +481,7 @@ export const PortfolioRequestSchema = z.object({
 });
 export const CrosscheckRequestSchema = z.object({
   runId: z.string(),
-  docIds: z.array(SourceDocIdSchema),
+  docIds: DocIdsSchema,
   profile: CompanyProfileSchema,
 });
 export const MemoRequestSchema = z.object({
